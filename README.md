@@ -27,7 +27,7 @@ cd VertexSampleGame
 dotnet run --project SampleGame
 ```
 
-It renders with Vulkan where it can and falls back to OpenGL; pass `-opengl` to choose OpenGL.
+It renders with Vulkan (through MoltenVK on a Mac).
 
 `dotnet test SampleGame.slnx` runs the engine's tests and then plays the game headless for a few seconds, to check
 engine changes haven't broken it.
