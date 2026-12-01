@@ -65,6 +65,56 @@ namespace SampleGame.Tests
             Assert.InRange(end.Y, -0.1f, 0.5f);
         }
 
+        [Fact]
+        public void The_mouse_turns_the_way_it_moves_and_walking_guns_and_rockets_go_the_way_the_player_faces()
+        {
+            var loop = new GameLoop(new global::SampleGame.SampleGame());
+            loop.Load();
+            GameObject multiplayer = Scene.Active.Find("Multiplayer")!;
+            multiplayer.GetComponent<MultiplayerManager>()!.ConnectToSteamOnStart = false;
+            multiplayer.GetComponent<MainMenu>()!.OpenOnStart = false;
+            var player = (Player)Scene.Active.Find("Player")!;
+            RunFrames(loop, 60);
+
+            // Moving the mouse right turns the view right.
+            Transform eye = player.Camera.Transform;
+            Vector3 right = eye.Right;
+            SimulatedInput.MoveMouse(new Vector2(600f, 360f));
+            RunFrames(loop, 1);
+            SimulatedInput.MoveMouse(new Vector2(1400f, 360f));
+            RunFrames(loop, 1);
+            Assert.True(Vector3.Dot(eye.Forward, right) > 0.1f, $"Moving the mouse right should turn right: facing {eye.Forward}, right was {right}");
+
+            // The gun is held to the right of the view and in front of it.
+            Transform held = Assert.Single(eye.Children, part => part.GameObject.ActiveInHierarchy && string.Equals(part.GameObject.Name, player.Gun.Weapon.Name, StringComparison.OrdinalIgnoreCase));
+            Vector3 gun = held.WorldPosition;
+            Vector3 toGun = gun - eye.WorldPosition;
+            Assert.True(Vector3.Dot(toGun, eye.Right) > 0.05f && Vector3.Dot(toGun, eye.Forward) > 0.1f, $"The gun should be ahead and to the right: {toGun}");
+
+            // Holding W walks the way the player faces.
+            Vector3 facing = Vector3.Normalize(eye.Forward with { Y = 0f });
+            Vector3 start = player.Transform.Position;
+            SimulatedInput.PressKey(Key.W);
+            RunFrames(loop, 60);
+            SimulatedInput.ReleaseKey(Key.W);
+            Vector3 walked = player.Transform.Position - start;
+            Assert.True(Vector3.Dot(walked, facing) > 1f, $"W should walk forward ({facing}), but went {walked}");
+
+            // A rocket flies the way the view looks, nose first.
+            player.Gun.Equip(Weapon.RocketLauncher, deploy: false);
+            RunFrames(loop, 30);
+            Vector3 aim = eye.Forward;
+            Rocket? rocket = null;
+            player.Gun.RocketFired += fired => rocket = fired;
+            SimulatedInput.PressButton(MouseButton.Left);
+            RunFrames(loop, 3);
+            SimulatedInput.ReleaseButton(MouseButton.Left);
+            Assert.NotNull(rocket);
+            Assert.True(Vector3.Dot(Vector3.Normalize(rocket.Velocity), aim) > 0.9f, $"The rocket should fly where the view looks ({aim}), not {rocket.Velocity}");
+            Vector3 flatAim = Vector3.Normalize(aim with { Y = 0f });
+            Assert.True(Vector3.Dot(rocket.Transform.Forward, flatAim) > 0.9f, $"The rocket should point where it flies, not {rocket.Transform.Forward}");
+        }
+
         private static void RunFrames(GameLoop loop, int frames)
         {
             for (int i = 0; i < frames; i++) loop.Update(1.0 / 60.0, 1280, 720, 720);
