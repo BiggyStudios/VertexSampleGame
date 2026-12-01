@@ -30,15 +30,15 @@ namespace SampleGame
         private static readonly Color _blue = new(0.3f, 0.55f, 1f);
 
         // Each spawn sits just inside its lane, so walking off the edge drops you onto the slope facing the middle.
-        public static SpawnPoint RedSpawn { get; } = new(Centre + new Vector3(21f, _spawnHeight, 79f), 0f);
-        public static SpawnPoint BlueSpawn { get; } = new(Centre + new Vector3(-21f, _spawnHeight, -79f), 180f);
+        public static SpawnPoint RedSpawn { get; } = new(Centre + new Vector3(21f, _spawnHeight, -79f), 0f);
+        public static SpawnPoint BlueSpawn { get; } = new(Centre + new Vector3(-21f, _spawnHeight, 79f), 180f);
 
         public static Zone Zone { get; } = new("surf_vertex", Surf: true,
         [
             RedSpawn,
-            RedSpawn with { Position = RedSpawn.Position + new Vector3(-6f, 0f, 3f) },
+            RedSpawn with { Position = RedSpawn.Position + new Vector3(-6f, 0f, -3f) },
             BlueSpawn,
-            BlueSpawn with { Position = BlueSpawn.Position + new Vector3(6f, 0f, -3f) }
+            BlueSpawn with { Position = BlueSpawn.Position + new Vector3(6f, 0f, 3f) }
         ]);
 
         /// <param name="exit">Where the pads in the spawns send the player, back in the sandbox.</param>
@@ -55,7 +55,7 @@ namespace SampleGame
             // Tall pillars at the corners, so it's easy to tell which way you're facing.
             foreach (Vector2 corner in (ReadOnlySpan<Vector2>)[new(-48f, -100f), new(48f, -100f), new(-48f, 100f), new(48f, 100f)])
             {
-                Vector3 position = Centre + new Vector3(corner.X, 40f, corner.Y);
+                Vector3 position = Centre + new Vector3(corner.X, 40f, -corner.Y);
                 MapBuilder.Block("Pillar", position, new Vector3(6f, 80f, 6f), new Color(0.35f, 0.36f, 0.4f), stone);
                 MapBuilder.Glow("Pillar Light", position + new Vector3(0f, 40.5f, 0f), new Vector3(6.2f, 1f, 6.2f), corner.Y > 0f ? _red : _blue);
             }
@@ -71,7 +71,7 @@ namespace SampleGame
         /// </summary>
         private static void BuildSide(string team, Color color, Texture ramps, Texture stone, SpawnPoint spawn, float sign, SpawnPoint loopTo, SpawnPoint exit)
         {
-            Vector3 Place(float x, float y, float z) => Centre + new Vector3(x * sign, y, z * sign);
+            Vector3 Place(float x, float y, float z) => Centre + new Vector3(x * sign, y, -z * sign);
             float heading = sign > 0f ? 0f : 180f;
 
             // The spawn: a platform with a wall behind, a glowing team-coloured edge, two crates for cover and a pad home.
@@ -107,12 +107,12 @@ namespace SampleGame
             MapBuilder.Block("Island Tower", Centre + new Vector3(0f, 33f, 0f), new Vector3(4f, 8f, 4f), new Color(0.55f, 0.56f, 0.6f), stone);
             MapBuilder.Glow("Island Tower Light", Centre + new Vector3(0f, 37.1f, 0f), new Vector3(4.2f, 0.2f, 4.2f), new Color(1f, 0.85f, 0.4f));
 
-            MapBuilder.Block("Island Crate", Centre + new Vector3(-9f, 30f, 9f), new Vector3(2f, 2f, 2f), crate);
-            MapBuilder.Block("Island Crate", Centre + new Vector3(9f, 30f, -9f), new Vector3(2f, 2f, 2f), crate);
-            MapBuilder.Block("Island Crate", Centre + new Vector3(6f, 30.75f, 10f), new Vector3(1.5f, 3.5f, 4f), crate);
-            MapBuilder.Block("Island Crate", Centre + new Vector3(-6f, 30.75f, -10f), new Vector3(1.5f, 3.5f, 4f), crate);
-            MapBuilder.Block("Island Crate", Centre + new Vector3(-11f, 30f, -3f), new Vector3(2f, 2f, 3f), crate);
-            MapBuilder.Block("Island Crate", Centre + new Vector3(11f, 30f, 3f), new Vector3(2f, 2f, 3f), crate);
+            MapBuilder.Block("Island Crate", Centre + new Vector3(-9f, 30f, -9f), new Vector3(2f, 2f, 2f), crate);
+            MapBuilder.Block("Island Crate", Centre + new Vector3(9f, 30f, 9f), new Vector3(2f, 2f, 2f), crate);
+            MapBuilder.Block("Island Crate", Centre + new Vector3(6f, 30.75f, -10f), new Vector3(1.5f, 3.5f, 4f), crate);
+            MapBuilder.Block("Island Crate", Centre + new Vector3(-6f, 30.75f, 10f), new Vector3(1.5f, 3.5f, 4f), crate);
+            MapBuilder.Block("Island Crate", Centre + new Vector3(-11f, 30f, 3f), new Vector3(2f, 2f, 3f), crate);
+            MapBuilder.Block("Island Crate", Centre + new Vector3(11f, 30f, -3f), new Vector3(2f, 2f, 3f), crate);
 
             // A bounce pad either side of the tower throws you up and forward the way you face, so the island isn't a dead
             // end. Each is about as far from both spawns (80 and 84 m), so face either one and it gets you there, as

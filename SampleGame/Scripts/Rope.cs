@@ -41,7 +41,7 @@ namespace SampleGame
             Vector3 direction = along / length;
             Vector3 up = MathF.Abs(direction.Y) > 0.99f ? Vector3.UnitX : Vector3.UnitY;
             _line.Transform.WorldPosition = (from + to) * 0.5f;
-            _line.Transform.WorldRotation = Quaternion.CreateFromRotationMatrix(Matrix4x4.CreateWorld(Vector3.Zero, direction, up));
+            _line.Transform.WorldRotation = MathHelper.LookRotation(direction, up);
             _line.Transform.Scale = new Vector3(_thickness, _thickness, length);
             _line.Active = true;
         }

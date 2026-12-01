@@ -157,7 +157,7 @@ namespace SampleGame
         private float _respawnTimer;
         private Vector2 _viewPunch;
 
-        public static Vector3 SpawnPosition { get; } = new(0f, 0f, 6f);
+        public static Vector3 SpawnPosition { get; } = new(0f, 0f, -6f);
 
         public Player() : base("Player")
         {
@@ -304,7 +304,7 @@ namespace SampleGame
         }
 
         /// <summary>
-        /// Moves the player instantly, facing <paramref name="yaw"/> degrees (0 faces -Z). Normally this stops all
+        /// Moves the player instantly, facing <paramref name="yaw"/> degrees (0 faces +Z, positive turns right). Normally this stops all
         /// movement. With <paramref name="keepVelocity"/>, they keep their speed, turned along with them: whatever was
         /// forward before is forward after, so running onto a pad at full tilt carries on in the new direction.
         /// </summary>
@@ -333,14 +333,14 @@ namespace SampleGame
             // Zoomed in, the view turns slower to match, so the mouse moves what's in the scope as far as it would unzoomed.
             Vector2 mouse = GameInput.LookBlocked ? Vector2.Zero : InputSystem.MouseDelta;
             float sensitivity = LookSensitivity / Gun.Zoom;
-            _yaw -= mouse.X * sensitivity;
+            _yaw += mouse.X * sensitivity;
             _pitch = Math.Clamp(_pitch - mouse.Y * sensitivity, -89f, 89f);
 
             float halfAngle = MathF.Atan(MathF.Tan(MathHelper.ToRadians(FieldOfView) * 0.5f) / Gun.Zoom);
             Camera.FieldOfView = MathHelper.ToDegrees(halfAngle) * 2f;
             Transform.EulerAngles = new Vector3(0f, _yaw, 0f);
             _viewPunch *= MathF.Exp(-9f * Time.DeltaTime);
-            _eye.Transform.EulerAngles = new Vector3(MathF.Min(_pitch + _viewPunch.X, 89f), _viewPunch.Y, IsDead ? 40f : 0f);
+            _eye.Transform.EulerAngles = new Vector3(-MathF.Min(_pitch + _viewPunch.X, 89f), -_viewPunch.Y, IsDead ? 40f : 0f);
 
             if (IsDead)
             {

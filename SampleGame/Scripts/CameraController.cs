@@ -20,7 +20,7 @@ namespace SampleGame
         {
             // Pick up whatever direction the camera was facing when the game started.
             Vector3 forward = Transform.Forward;
-            _yaw = MathHelper.ToDegrees(MathF.Atan2(-forward.X, -forward.Z));
+            _yaw = MathHelper.ToDegrees(MathF.Atan2(forward.X, forward.Z));
             _pitch = MathHelper.ToDegrees(MathF.Asin(forward.Y));
         }
 
@@ -32,9 +32,9 @@ namespace SampleGame
             if (looking)
             {
                 Vector2 delta = InputSystem.MouseDelta;
-                _yaw -= delta.X * LookSensitivity;
+                _yaw += delta.X * LookSensitivity;
                 _pitch = Math.Clamp(_pitch - delta.Y * LookSensitivity, -89f, 89f);
-                Transform.EulerAngles = new Vector3(_pitch, _yaw, 0f);
+                Transform.EulerAngles = new Vector3(-_pitch, _yaw, 0f);
             }
 
             Vector3 move = Vector3.Zero;

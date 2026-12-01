@@ -38,7 +38,7 @@ namespace SampleGame
     public static class SkyhallMap
     {
         /// <summary>The middle of the map. Everything else is placed relative to it, and the west half is the east half turned round.</summary>
-        public static Vector3 Centre { get; } = new(0f, 0f, 420f);
+        public static Vector3 Centre { get; } = new(0f, 0f, -420f);
 
         private const float _lowerDeck = 20f;   // the top of the lower deck
         private const float _upperDeck = 40f;   // the top of the upper deck
@@ -68,13 +68,13 @@ namespace SampleGame
 
         public static Zone Zone { get; } = new("surf_skyhall", Surf: true,
         [
-            SpawnPoint.Facing(Centre + new Vector3(15f, _upperDeck, 15f), Centre with { Y = _upperDeck }),
-            SpawnPoint.Facing(Centre + new Vector3(-15f, _upperDeck, 15f), Centre with { Y = _upperDeck }),
             SpawnPoint.Facing(Centre + new Vector3(15f, _upperDeck, -15f), Centre with { Y = _upperDeck }),
-            SpawnPoint.Facing(Centre + new Vector3(40f, _lowerDeck, 40f), Centre with { Y = _lowerDeck }),
-            SpawnPoint.Facing(Centre + new Vector3(-40f, _lowerDeck, -40f), Centre with { Y = _lowerDeck }),
-            SpawnPoint.Facing(Centre + new Vector3(0f, _sky, -_skyOut - 5f), Centre with { Y = _sky }),
-            SpawnPoint.Facing(Centre + new Vector3(0f, _sky, _skyOut + 5f), Centre with { Y = _sky })
+            SpawnPoint.Facing(Centre + new Vector3(-15f, _upperDeck, -15f), Centre with { Y = _upperDeck }),
+            SpawnPoint.Facing(Centre + new Vector3(15f, _upperDeck, 15f), Centre with { Y = _upperDeck }),
+            SpawnPoint.Facing(Centre + new Vector3(40f, _lowerDeck, -40f), Centre with { Y = _lowerDeck }),
+            SpawnPoint.Facing(Centre + new Vector3(-40f, _lowerDeck, 40f), Centre with { Y = _lowerDeck }),
+            SpawnPoint.Facing(Centre + new Vector3(0f, _sky, _skyOut + 5f), Centre with { Y = _sky }),
+            SpawnPoint.Facing(Centre + new Vector3(0f, _sky, -_skyOut - 5f), Centre with { Y = _sky })
         ]);
 
         /// <param name="exit">Where the pad on the upper deck sends the player, back in the sandbox.</param>
@@ -93,12 +93,12 @@ namespace SampleGame
             BuildIsland("North-West", 1f, islandRamps, stone);
             BuildIsland("South-East", -1f, islandRamps, stone);
 
-            MapBuilder.TeleportPad("surf_skyhall Exit", Centre + new Vector3(-15f, _upperDeck, -15f), exit, Zone.Sandbox, new Color(0.2f, 0.9f, 1f), onPress: true);
+            MapBuilder.TeleportPad("surf_skyhall Exit", Centre + new Vector3(-15f, _upperDeck, 15f), exit, Zone.Sandbox, new Color(0.2f, 0.9f, 1f), onPress: true);
 
             // Tall pillars round the outside, coloured for the side they're on, so it's easy to tell which way you face.
             foreach (Vector2 corner in (ReadOnlySpan<Vector2>)[new(-80f, -85f), new(80f, -85f), new(-80f, 85f), new(80f, 85f)])
             {
-                Vector3 position = Centre + new Vector3(corner.X, 35f, corner.Y);
+                Vector3 position = Centre + new Vector3(corner.X, 35f, -corner.Y);
                 MapBuilder.Block("Skyhall Pillar", position, new Vector3(6f, 70f, 6f), new Color(0.35f, 0.36f, 0.4f), stone);
                 MapBuilder.Glow("Skyhall Pillar Light", position + new Vector3(0f, 35.5f, 0f), new Vector3(6.2f, 1f, 6.2f), corner.X > 0f ? _east : _west);
             }
@@ -122,7 +122,7 @@ namespace SampleGame
             float slabMiddle = (_upperHalf + _holeHalf) * 0.5f;
             foreach (float side in (ReadOnlySpan<float>)[-1f, 1f])
             {
-                MapBuilder.Block("Upper Deck", Centre + new Vector3(0f, _upperDeck - 1f, side * slabMiddle), new Vector3(_upperHalf * 2f, 2f, slab), _stoneColor, stone);
+                MapBuilder.Block("Upper Deck", Centre + new Vector3(0f, _upperDeck - 1f, -side * slabMiddle), new Vector3(_upperHalf * 2f, 2f, slab), _stoneColor, stone);
                 MapBuilder.Block("Upper Deck", Centre + new Vector3(side * slabMiddle, _upperDeck - 1f, 0f), new Vector3(slab, 2f, _holeHalf * 2f), _stoneColor, stone);
             }
 
@@ -141,7 +141,7 @@ namespace SampleGame
             foreach (Vector2 spot in (ReadOnlySpan<Vector2>)[new(-inset, -inset), new(0f, -inset), new(inset, -inset), new(-inset, 0f),
                 new(inset, 0f), new(-inset, inset), new(0f, inset), new(inset, inset)])
             {
-                Vector3 position = Centre + new Vector3(spot.X, _lowerDeck + pillarHeight * 0.5f, spot.Y);
+                Vector3 position = Centre + new Vector3(spot.X, _lowerDeck + pillarHeight * 0.5f, -spot.Y);
                 MapBuilder.Block("Upper Deck Pillar", position, new Vector3(3f, pillarHeight, 3f), _pillarColor, stone);
                 MapBuilder.Glow("Upper Deck Pillar Light", position, new Vector3(3.1f, 0.6f, 3.1f), spot.X > 0f ? _east : spot.X < 0f ? _west : _gold);
             }
@@ -151,25 +151,25 @@ namespace SampleGame
 
             // Two small hop pads under the upper deck, between the small ramps, low enough not to bump your head.
             var hop = new Color(1f, 0.6f, 0.75f);
-            MapBuilder.BouncePad("Hop Pad", Centre + new Vector3(0f, _lowerDeck, -16f), hop, height: 9f);
             MapBuilder.BouncePad("Hop Pad", Centre + new Vector3(0f, _lowerDeck, 16f), hop, height: 9f);
+            MapBuilder.BouncePad("Hop Pad", Centre + new Vector3(0f, _lowerDeck, -16f), hop, height: 9f);
 
             // Cover on the lower deck, in the two corners nobody lands in.
             foreach (float side in (ReadOnlySpan<float>)[-1f, 1f])
             {
-                MapBuilder.Block("Lower Cover", Centre + new Vector3(side * 36f, _lowerDeck + 1.5f, side * 26f), new Vector3(10f, 3f, 1.5f), crate);
-                MapBuilder.Block("Lower Cover", Centre + new Vector3(side * 26f, _lowerDeck + 1f, side * 38f), new Vector3(2f, 2f, 2f), crate);
+                MapBuilder.Block("Lower Cover", Centre + new Vector3(side * 36f, _lowerDeck + 1.5f, -side * 26f), new Vector3(10f, 3f, 1.5f), crate);
+                MapBuilder.Block("Lower Cover", Centre + new Vector3(side * 26f, _lowerDeck + 1f, -side * 38f), new Vector3(2f, 2f, 2f), crate);
             }
 
             // Cover on the upper deck, clear of the hole and of where the pads land you.
-            MapBuilder.Block("Upper Cover", Centre + new Vector3(10f, _upperDeck + 1f, -10f), new Vector3(2f, 2f, 2f), crate);
-            MapBuilder.Block("Upper Cover", Centre + new Vector3(-10f, _upperDeck + 1f, 10f), new Vector3(2f, 2f, 2f), crate);
+            MapBuilder.Block("Upper Cover", Centre + new Vector3(10f, _upperDeck + 1f, 10f), new Vector3(2f, 2f, 2f), crate);
+            MapBuilder.Block("Upper Cover", Centre + new Vector3(-10f, _upperDeck + 1f, -10f), new Vector3(2f, 2f, 2f), crate);
 
             // A pad at the north and south ends of the lower deck throws you onto the upper deck: face the middle and it lands
             // you 8 m in from the upper deck's edge.
             float rise = _upperDeck - _lowerDeck;
-            MapBuilder.BouncePad("Deck Pad North", Centre + new Vector3(0f, _lowerDeck, -37f), _gold, height: rise + 7f, reach: 20f, landingRise: rise);
-            MapBuilder.BouncePad("Deck Pad South", Centre + new Vector3(0f, _lowerDeck, 37f), _gold, height: rise + 7f, reach: 20f, landingRise: rise);
+            MapBuilder.BouncePad("Deck Pad North", Centre + new Vector3(0f, _lowerDeck, 37f), _gold, height: rise + 7f, reach: 20f, landingRise: rise);
+            MapBuilder.BouncePad("Deck Pad South", Centre + new Vector3(0f, _lowerDeck, -37f), _gold, height: rise + 7f, reach: 20f, landingRise: rise);
         }
 
         /// <summary>
@@ -179,7 +179,7 @@ namespace SampleGame
         /// </summary>
         private static void BuildSide(string side, float sign, Color color, Texture ramps, Texture stone)
         {
-            Vector3 Place(float x, float y, float z) => Centre + new Vector3(x * sign, y, z * sign);
+            Vector3 Place(float x, float y, float z) => Centre + new Vector3(x * sign, y, -z * sign);
             float outward = sign > 0f ? -90f : 90f; // the heading away from the middle
             float along = sign > 0f ? 0f : 180f;    // the heading north on the east side, south on the west
 
@@ -303,7 +303,7 @@ namespace SampleGame
         /// </summary>
         private static void BuildSky(string side, float sign, Texture ramps, Texture stone)
         {
-            Vector3 Place(float x, float y, float z) => Centre + new Vector3(x * sign, y, z * sign);
+            Vector3 Place(float x, float y, float z) => Centre + new Vector3(x * sign, y, -z * sign);
             float inward = sign > 0f ? 180f : 0f;  // the heading back towards the middle
             float west = sign > 0f ? 90f : -90f;   // the heading west from the north platform, east from the south one
             const float halfWidth = 24f;
@@ -350,9 +350,9 @@ namespace SampleGame
         /// </summary>
         private static void BuildSkyLine()
         {
-            MapBuilder.GrapplePoint("Sky Line Grapple", Centre + new Vector3(0f, _sky + 16f, -50f));
-            MapBuilder.GrapplePoint("Sky Line Grapple", Centre + new Vector3(0f, _sky + 20f, 0f));
             MapBuilder.GrapplePoint("Sky Line Grapple", Centre + new Vector3(0f, _sky + 16f, 50f));
+            MapBuilder.GrapplePoint("Sky Line Grapple", Centre + new Vector3(0f, _sky + 20f, 0f));
+            MapBuilder.GrapplePoint("Sky Line Grapple", Centre + new Vector3(0f, _sky + 16f, -50f));
         }
 
         /// <summary>
@@ -363,7 +363,7 @@ namespace SampleGame
         /// </summary>
         private static void BuildIsland(string side, float sign, Texture ramps, Texture stone)
         {
-            Vector3 Place(float x, float y, float z) => Centre + new Vector3(x * sign, y, z * sign);
+            Vector3 Place(float x, float y, float z) => Centre + new Vector3(x * sign, y, -z * sign);
             float west = sign > 0f ? 90f : -90f;
             const float middleX = -150f;
             const float middleZ = -112f;
@@ -426,8 +426,8 @@ namespace SampleGame
             Vector2 edge = outside ? halfSize + new Vector2(0.05f) : halfSize;
             Vector2 length = edge * 2f + new Vector2(0.1f);
             Vector3 centre = middle - new Vector3(0f, 0.3f, 0f);
-            MapBuilder.Glow(name, centre + new Vector3(0f, 0f, -edge.Y), new Vector3(length.X, 0.6f, 0.1f), color);
             MapBuilder.Glow(name, centre + new Vector3(0f, 0f, edge.Y), new Vector3(length.X, 0.6f, 0.1f), color);
+            MapBuilder.Glow(name, centre + new Vector3(0f, 0f, -edge.Y), new Vector3(length.X, 0.6f, 0.1f), color);
             MapBuilder.Glow(name, centre + new Vector3(-edge.X, 0f, 0f), new Vector3(0.1f, 0.6f, length.Y), color);
             MapBuilder.Glow(name, centre + new Vector3(edge.X, 0f, 0f), new Vector3(0.1f, 0.6f, length.Y), color);
         }

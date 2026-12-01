@@ -92,32 +92,32 @@ namespace SampleGame
             _gunPivot.Transform.Position = new Vector3(0.22f, 1.35f, 0f);
 
             // One model per weapon, each with a muzzle at its tip; whichever they're holding is shown.
-            GameObject rifle = AddGun(WeaponId.Rifle, "Rifle", new Vector3(0f, 0f, -0.42f));
-            AddShape(rifle, "Receiver", Primitives.Cube, new Vector3(0f, 0f, -0.2f), new Vector3(0.07f, 0.09f, 0.4f), new Color(0.2f, 0.2f, 0.22f));
+            GameObject rifle = AddGun(WeaponId.Rifle, "Rifle", new Vector3(0f, 0f, 0.42f));
+            AddShape(rifle, "Receiver", Primitives.Cube, new Vector3(0f, 0f, 0.2f), new Vector3(0.07f, 0.09f, 0.4f), new Color(0.2f, 0.2f, 0.22f));
 
-            GameObject sniper = AddGun(WeaponId.Sniper, "Sniper Rifle", new Vector3(0f, 0.01f, -0.82f));
-            AddShape(sniper, "Stock", Primitives.Cube, new Vector3(0f, -0.01f, -0.15f), new Vector3(0.07f, 0.1f, 0.5f), new Color(0.3f, 0.35f, 0.22f));
-            AddShape(sniper, "Barrel", Primitives.Cube, new Vector3(0f, 0.01f, -0.6f), new Vector3(0.03f, 0.03f, 0.4f), new Color(0.2f, 0.2f, 0.22f));
-            AddShape(sniper, "Scope", Primitives.Cube, new Vector3(0f, 0.08f, -0.2f), new Vector3(0.05f, 0.05f, 0.28f), new Color(0.08f, 0.08f, 0.09f));
+            GameObject sniper = AddGun(WeaponId.Sniper, "Sniper Rifle", new Vector3(0f, 0.01f, 0.82f));
+            AddShape(sniper, "Stock", Primitives.Cube, new Vector3(0f, -0.01f, 0.15f), new Vector3(0.07f, 0.1f, 0.5f), new Color(0.3f, 0.35f, 0.22f));
+            AddShape(sniper, "Barrel", Primitives.Cube, new Vector3(0f, 0.01f, 0.6f), new Vector3(0.03f, 0.03f, 0.4f), new Color(0.2f, 0.2f, 0.22f));
+            AddShape(sniper, "Scope", Primitives.Cube, new Vector3(0f, 0.08f, 0.2f), new Vector3(0.05f, 0.05f, 0.28f), new Color(0.08f, 0.08f, 0.09f));
 
-            GameObject shotgun = AddGun(WeaponId.Shotgun, "Shotgun", new Vector3(0f, 0.01f, -0.6f));
-            AddShape(shotgun, "Body", Primitives.Cube, new Vector3(0f, -0.01f, -0.05f), new Vector3(0.07f, 0.1f, 0.4f), new Color(0.45f, 0.27f, 0.14f));
-            AddShape(shotgun, "Barrel", Primitives.Cube, new Vector3(0f, 0.01f, -0.4f), new Vector3(0.05f, 0.05f, 0.4f), new Color(0.18f, 0.18f, 0.2f));
-            AddShape(shotgun, "Pump", Primitives.Cube, new Vector3(0f, -0.03f, -0.35f), new Vector3(0.06f, 0.05f, 0.14f), new Color(0.36f, 0.21f, 0.11f));
+            GameObject shotgun = AddGun(WeaponId.Shotgun, "Shotgun", new Vector3(0f, 0.01f, 0.6f));
+            AddShape(shotgun, "Body", Primitives.Cube, new Vector3(0f, -0.01f, 0.05f), new Vector3(0.07f, 0.1f, 0.4f), new Color(0.45f, 0.27f, 0.14f));
+            AddShape(shotgun, "Barrel", Primitives.Cube, new Vector3(0f, 0.01f, 0.4f), new Vector3(0.05f, 0.05f, 0.4f), new Color(0.18f, 0.18f, 0.2f));
+            AddShape(shotgun, "Pump", Primitives.Cube, new Vector3(0f, -0.03f, 0.35f), new Vector3(0.06f, 0.05f, 0.14f), new Color(0.36f, 0.21f, 0.11f));
 
-            GameObject launcher = AddGun(WeaponId.RocketLauncher, "Rocket Launcher", new Vector3(0f, 0.03f, -0.62f));
-            AddShape(launcher, "Tube", Primitives.Cube, new Vector3(0f, 0.03f, -0.2f), new Vector3(0.13f, 0.13f, 0.85f), new Color(0.36f, 0.4f, 0.26f));
-            AddShape(launcher, "Grip", Primitives.Cube, new Vector3(0f, -0.06f, -0.05f), new Vector3(0.04f, 0.1f, 0.05f), new Color(0.1f, 0.1f, 0.11f));
+            GameObject launcher = AddGun(WeaponId.RocketLauncher, "Rocket Launcher", new Vector3(0f, 0.03f, 0.62f));
+            AddShape(launcher, "Tube", Primitives.Cube, new Vector3(0f, 0.03f, 0.2f), new Vector3(0.13f, 0.13f, 0.85f), new Color(0.36f, 0.4f, 0.26f));
+            AddShape(launcher, "Grip", Primitives.Cube, new Vector3(0f, -0.06f, 0.05f), new Vector3(0.04f, 0.1f, 0.05f), new Color(0.1f, 0.1f, 0.11f));
 
-            GameObject deagle = AddGun(WeaponId.Deagle, "Deagle", new Vector3(0f, 0.025f, -0.22f));
-            AddShape(deagle, "Barrel", Primitives.Cube, new Vector3(0f, 0.027f, -0.16f), new Vector3(0.05f, 0.055f, 0.12f), new Color(0.64f, 0.65f, 0.68f));
-            AddShape(deagle, "Slide", Primitives.Cube, new Vector3(0f, 0.025f, -0.04f), new Vector3(0.045f, 0.048f, 0.14f), new Color(0.64f, 0.65f, 0.68f));
-            AddShape(deagle, "Frame", Primitives.Cube, new Vector3(0f, -0.008f, -0.09f), new Vector3(0.04f, 0.022f, 0.2f), new Color(0.09f, 0.09f, 0.1f));
-            AddShape(deagle, "Grip", Primitives.Cube, new Vector3(0f, -0.06f, 0.01f), new Vector3(0.045f, 0.11f, 0.06f), new Color(0.09f, 0.09f, 0.1f));
+            GameObject deagle = AddGun(WeaponId.Deagle, "Deagle", new Vector3(0f, 0.025f, 0.22f));
+            AddShape(deagle, "Barrel", Primitives.Cube, new Vector3(0f, 0.027f, 0.16f), new Vector3(0.05f, 0.055f, 0.12f), new Color(0.64f, 0.65f, 0.68f));
+            AddShape(deagle, "Slide", Primitives.Cube, new Vector3(0f, 0.025f, 0.04f), new Vector3(0.045f, 0.048f, 0.14f), new Color(0.64f, 0.65f, 0.68f));
+            AddShape(deagle, "Frame", Primitives.Cube, new Vector3(0f, -0.008f, 0.09f), new Vector3(0.04f, 0.022f, 0.2f), new Color(0.09f, 0.09f, 0.1f));
+            AddShape(deagle, "Grip", Primitives.Cube, new Vector3(0f, -0.06f, -0.01f), new Vector3(0.045f, 0.11f, 0.06f), new Color(0.09f, 0.09f, 0.1f));
 
-            GameObject knife = AddGun(WeaponId.Knife, "Knife", new Vector3(0f, 0f, -0.3f));
+            GameObject knife = AddGun(WeaponId.Knife, "Knife", new Vector3(0f, 0f, 0.3f));
             AddShape(knife, "Handle", Primitives.Cube, new Vector3(0f, 0f, 0f), new Vector3(0.035f, 0.04f, 0.12f), new Color(0.1f, 0.1f, 0.11f));
-            AddShape(knife, "Blade", Primitives.Cube, new Vector3(0f, 0.005f, -0.15f), new Vector3(0.01f, 0.04f, 0.18f), new Color(0.62f, 0.64f, 0.68f));
+            AddShape(knife, "Blade", Primitives.Cube, new Vector3(0f, 0.005f, 0.15f), new Vector3(0.01f, 0.04f, 0.18f), new Color(0.62f, 0.64f, 0.68f));
 
             // Moved to the tip of whichever gun they're holding.
             _flash = AddShape(_guns[WeaponId.Deagle].Muzzle, "Muzzle Flash", Primitives.Sphere, Vector3.Zero, new Vector3(0.1f), new Color(1f, 0.9f, 0.5f), unlit: true);
@@ -256,9 +256,9 @@ namespace SampleGame
 
             // Guns kick back and up; the knife jabs forward.
             bool melee = Weapon.Get(_weapon).Melee;
-            _gunPivot.Transform.EulerAngles = new Vector3(shown.Pitch + (melee ? 0f : _gunKick * 8f), 0f, 0f);
+            _gunPivot.Transform.EulerAngles = new Vector3(-(shown.Pitch + (melee ? 0f : _gunKick * 8f)), 0f, 0f);
             GameObject gun = _guns[_weapon].Model;
-            gun.Transform.Position = new Vector3(0f, 0f, melee ? -_gunKick * 0.25f : _gunKick * 0.06f);
+            gun.Transform.Position = new Vector3(0f, 0f, -(melee ? -_gunKick * 0.25f : _gunKick * 0.06f));
 
             _flashTime -= Time.DeltaTime;
             _flash.Active = _flashTime > 0f;

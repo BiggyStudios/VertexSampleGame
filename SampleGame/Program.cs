@@ -62,7 +62,7 @@ namespace SampleGame
             Light sunLight = sun.AddComponent<Light>();
             sunLight.Color = new Color(1f, 0.96f, 0.9f);
             sunLight.Intensity = 2.6f;
-            sun.Transform.EulerAngles = new Vector3(-50f, 35f, 0f);
+            sun.Transform.EulerAngles = new Vector3(50f, -35f, 0f);
 
             Lighting day = Scene.Active.Lighting;
             day.CloudCover = 0.45f;
@@ -71,7 +71,7 @@ namespace SampleGame
             day.GroundColor = new Color(0.16f, 0.26f, 0.32f);
 
             // The sea far below, out to the horizon all round: the maps are islands in the sky above it.
-            MapBuilder.Water("Sea", new Vector3(0f, -160f, 200f), new Vector2(14000f, 14000f));
+            MapBuilder.Water("Sea", new Vector3(0f, -160f, -200f), new Vector2(14000f, 14000f));
 
             var ground = new GameObject("Ground");
             ground.Transform.Scale = new Vector3(30f, 1f, 30f);
@@ -95,7 +95,7 @@ namespace SampleGame
             cube.AddComponent<Rigidbody>().IsKinematic = true;
 
             var ball = new GameObject("Ball");
-            ball.Transform.Position = new Vector3(-1.5f, 6f, -2f);
+            ball.Transform.Position = new Vector3(-1.5f, 6f, 2f);
             ball.Transform.Scale = new Vector3(1.5f);
             MeshRenderer ballRenderer = ball.AddComponent<MeshRenderer>();
             ballRenderer.Mesh = Primitives.Sphere;
@@ -105,38 +105,38 @@ namespace SampleGame
 
             for (int i = 0; i < 5; i++)
             {
-                CreateCrate(new Vector3(1.5f, 0.5f + i * 1.5f, -3f), new Vector3(0f, i * 17f, 0f));
+                CreateCrate(new Vector3(1.5f, 0.5f + i * 1.5f, 3f), new Vector3(0f, -i * 17f, 0f));
             }
 
             GameObject house = Model.Load(Application.AssetPath("Models", "house.obj"));
-            house.Transform.Position = new Vector3(-4.5f, 0f, -1f);
-            house.Transform.EulerAngles = new Vector3(0f, 25f, 0f);
+            house.Transform.Position = new Vector3(-4.5f, 0f, 1f);
+            house.Transform.EulerAngles = new Vector3(0f, 155f, 0f);
 
             // Two glowing pads either side of the spawn: cyan (right) to the practice surf course, purple (left) to the
             // surf_vertex combat arena. Stand on one and press E to go. Pads in each bring you back. In both, air control
             // comes from sv_surf_airaccelerate (150, as on surf servers) instead of sv_airaccelerate.
             var home = new SpawnPoint(Player.SpawnPosition, 0f);
             SurfMap.Build(exit: home);
-            MapBuilder.TeleportPad("To Surf", new Vector3(6f, 0f, 2f), new SpawnPoint(SurfMap.Start, SurfMap.StartYaw), SurfMap.Zone, new Color(0.2f, 0.9f, 1f),
+            MapBuilder.TeleportPad("To Surf", new Vector3(6f, 0f, -2f), new SpawnPoint(SurfMap.Start, SurfMap.StartYaw), SurfMap.Zone, new Color(0.2f, 0.9f, 1f),
                 onPress: true);
 
             CombatSurfMap.Build(exit: home);
-            MapBuilder.TeleportPad("To surf_vertex", new Vector3(-8f, 0f, 4f), CombatSurfMap.RedSpawn, CombatSurfMap.Zone, new Color(0.75f, 0.4f, 1f), onPress: true)
+            MapBuilder.TeleportPad("To surf_vertex", new Vector3(-8f, 0f, -4f), CombatSurfMap.RedSpawn, CombatSurfMap.Zone, new Color(0.75f, 0.4f, 1f), onPress: true)
                 .GetComponent<Teleporter>()!.ToRandomSpawn = true;
 
             // An orange pad in front of the spawn to surf_skyhall, the big surf and bhop loop north of here.
             SkyhallMap.Build(exit: home);
-            MapBuilder.TeleportPad("To surf_skyhall", new Vector3(1f, 0f, -8f), SkyhallMap.Zone.Spawns[0], SkyhallMap.Zone, new Color(1f, 0.55f, 0.15f), onPress: true)
+            MapBuilder.TeleportPad("To surf_skyhall", new Vector3(1f, 0f, 8f), SkyhallMap.Zone.Spawns[0], SkyhallMap.Zone, new Color(1f, 0.55f, 0.15f), onPress: true)
                 .GetComponent<Teleporter>()!.ToRandomSpawn = true;
 
             // Bounce pads: the yellow one behind the spawn throws you straight up, and the green one past the cyan pad
             // throws you forward the way you face, just far enough to reach the lookout in the far corner.
-            MapBuilder.BouncePad("Bounce Pad", new Vector3(-3f, 0f, 12f), new Color(1f, 0.8f, 0.2f), height: 10f);
-            var lookout = new Vector3(12f, 6f, -12f);
+            MapBuilder.BouncePad("Bounce Pad", new Vector3(-3f, 0f, -12f), new Color(1f, 0.8f, 0.2f), height: 10f);
+            var lookout = new Vector3(12f, 6f, 12f);
             MapBuilder.Block("Lookout", lookout - new Vector3(0f, 3f, 0f), new Vector3(5f, 6f, 5f), new Color(0.6f, 0.62f, 0.66f),
                 MapBuilder.Checker(new Color(0.62f, 0.62f, 0.6f), new Color(0.52f, 0.52f, 0.5f)));
             MapBuilder.Glow("Lookout Edge", lookout + new Vector3(0f, -0.3f, 0f), new Vector3(5.1f, 0.2f, 5.1f), new Color(0.3f, 1f, 0.45f));
-            var lookoutPad = new Vector3(10f, 0f, -1f);
+            var lookoutPad = new Vector3(10f, 0f, 1f);
             MapBuilder.BouncePad("Lookout Pad", lookoutPad, new Color(0.3f, 1f, 0.45f), height: 13f,
                 reach: Vector2.Distance(new Vector2(lookoutPad.X, lookoutPad.Z), new Vector2(lookout.X, lookout.Z)), landingRise: lookout.Y - lookoutPad.Y);
         }

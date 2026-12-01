@@ -26,8 +26,8 @@ namespace SampleGame
 
         /// <summary>
         /// A double-sided surf ramp starting at <paramref name="ridgeStart"/>, the top of its near end, and running
-        /// <paramref name="length"/> units in the direction <paramref name="heading"/> (degrees; 0 runs towards -Z,
-        /// 180 towards +Z). Its ridge falls by <paramref name="drop"/> along the way, which is where the speed comes from.
+        /// <paramref name="length"/> units in the direction <paramref name="heading"/> (degrees; 0 runs towards +Z,
+        /// 180 towards -Z). Its ridge falls by <paramref name="drop"/> along the way, which is where the speed comes from.
         /// </summary>
         /// <remarks>
         /// <paramref name="boosters"/> puts a <see cref="SurfBooster"/> at each of those fractions of the way along (0.5 is
@@ -42,10 +42,10 @@ namespace SampleGame
             Mesh mesh = Primitives.CreatePrism(CrossSection(height), slopedLength, TexturesPerUnit);
 
             // Tilt the far end down, turn it to face its heading, then place it so the middle of the ridge lands halfway along.
-            Quaternion tilt = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -MathF.Atan2(drop, length));
-            Quaternion turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathHelper.ToRadians(heading));
+            Quaternion tilt = Quaternion.CreateFromAxisAngle(Vector3.UnitX, MathF.Atan2(drop, length));
+            Quaternion turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -MathHelper.ToRadians(heading));
             Quaternion rotation = Quaternion.Concatenate(tilt, turn);
-            Vector3 ridgeMiddle = ridgeStart + Vector3.Transform(new Vector3(0f, -drop * 0.5f, -length * 0.5f), turn);
+            Vector3 ridgeMiddle = ridgeStart + Vector3.Transform(new Vector3(0f, -drop * 0.5f, length * 0.5f), turn);
 
             var ramp = new GameObject(name);
             ramp.Transform.Position = ridgeMiddle - Vector3.Transform(new Vector3(0f, height, 0f), rotation);
@@ -60,10 +60,10 @@ namespace SampleGame
 
             ramp.AddComponent<ConvexCollider>().Mesh = mesh;
 
-            // The ramp's own space runs from its near end at +Z to its far end at -Z.
+            // The ramp's own space runs from its near end at -Z to its far end at +Z.
             foreach (float along in boosters)
             {
-                AddBooster(ramp, new Vector3(0f, 0f, slopedLength * (0.5f - along)), Quaternion.Identity, boosterColor ?? _boosterColor);
+                AddBooster(ramp, new Vector3(0f, 0f, -slopedLength * (0.5f - along)), Quaternion.Identity, boosterColor ?? _boosterColor);
             }
 
             return ramp;
@@ -108,7 +108,7 @@ namespace SampleGame
                 (Vector3 point, float pointHeading, float pointDistance) = points[i];
                 Vector3 forward = HeadingDirection(pointHeading);
                 var ridge = point with { Y = -drop * pointDistance / distance };
-                frames[i] = new SweepFrame(ridge - new Vector3(0f, RampHeight, 0f), new Vector3(-forward.Z, 0f, forward.X), Vector3.UnitY);
+                frames[i] = new SweepFrame(ridge - new Vector3(0f, RampHeight, 0f), new Vector3(forward.Z, 0f, -forward.X), Vector3.UnitY);
             }
 
             Mesh mesh = Primitives.CreateSweep(CrossSection(RampHeight), frames, TexturesPerUnit);
@@ -130,12 +130,7 @@ namespace SampleGame
                 int index = 0;
                 while (index < points.Count - 1 && points[index].Distance < along * distance) index++;
                 SweepFrame frame = frames[index];
-                var orientation = new Matrix4x4(
-                    frame.Right.X, frame.Right.Y, frame.Right.Z, 0f,
-                    frame.Up.X, frame.Up.Y, frame.Up.Z, 0f,
-                    -frame.Forward.X, -frame.Forward.Y, -frame.Forward.Z, 0f,
-                    0f, 0f, 0f, 1f);
-                AddBooster(ramp, frame.Position, Quaternion.CreateFromRotationMatrix(orientation), boosterColor ?? _boosterColor);
+                AddBooster(ramp, frame.Position, MathHelper.LookRotation(frame.Forward, frame.Up), boosterColor ?? _boosterColor);
             }
 
             return ramp;
@@ -155,11 +150,11 @@ namespace SampleGame
             return [new(-halfWidth, 0f), new(halfWidth, 0f), new(0f, height)];
         }
 
-        /// <summary>The flat direction a heading points: 0 is -Z, 90 is -X, and turning left adds to it.</summary>
+        /// <summary>The flat direction a heading points: 0 is +Z, 90 is -X, and turning left adds to it.</summary>
         private static Vector3 HeadingDirection(float heading)
         {
             float radians = MathHelper.ToRadians(heading);
-            return new Vector3(-MathF.Sin(radians), 0f, -MathF.Cos(radians));
+            return new Vector3(-MathF.Sin(radians), 0f, MathF.Cos(radians));
         }
 
         /// <summary>
@@ -190,7 +185,7 @@ namespace SampleGame
             booster.AddComponent<SurfBooster>().Arrows = renderer.Material;
         }
 
-        /// <summary>Chevrons pointing along -Z, three down the middle of each face of a ramp, just off its surface.</summary>
+        /// <summary>Chevrons pointing along +Z, three down the middle of each face of a ramp, just off its surface.</summary>
         private static Mesh CreateArrows()
         {
             var vertices = new List<MeshVertex>();
@@ -207,7 +202,7 @@ namespace SampleGame
 
                 var normal = new Vector3(outward, 0f);
                 var across = new Vector3(down, 0f);
-                Vector3 along = -Vector3.UnitZ;
+                Vector3 along = Vector3.UnitZ;
 
                 foreach (float offset in (ReadOnlySpan<float>)[-2.2f, 0f, 2.2f])
                 {

@@ -89,7 +89,7 @@ namespace SampleGame
             root.Transform.Position = origin;
             // The solid top turns with the rocket's heading but never tilts, so it's always something to stand on.
             Vector3 flat = direction with { Y = 0f };
-            float yaw = flat.LengthSquared() > 1e-6f ? MathF.Atan2(-flat.X, -flat.Z) : 0f;
+            float yaw = flat.LengthSquared() > 1e-6f ? MathF.Atan2(flat.X, flat.Z) : 0f;
             root.Transform.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, yaw);
 
             Rocket rocket = root.AddComponent<Rocket>();
@@ -171,8 +171,8 @@ namespace SampleGame
             target = null;
             float distance = step.Length() + _halfLength * 0.6f;
             Vector3 direction = Vector3.Normalize(step);
-            Vector3 side = Vector3.Normalize(MathF.Abs(direction.Y) < 0.99f ? Vector3.Cross(direction, Vector3.UnitY) : Vector3.UnitX);
-            Vector3 up = Vector3.Cross(side, direction);
+            Vector3 side = Vector3.Normalize(MathF.Abs(direction.Y) < 0.99f ? Vector3.Cross(Vector3.UnitY, direction) : Vector3.UnitX);
+            Vector3 up = Vector3.Cross(direction, side);
 
             float nearest = float.MaxValue;
             foreach (Vector3 offset in (ReadOnlySpan<Vector3>)[Vector3.Zero, side * 0.12f, -side * 0.12f, up * 0.12f, -up * 0.12f])
@@ -334,17 +334,17 @@ namespace SampleGame
 
             var pivot = new GameObject("Rocket Pivot");
             pivot.Transform.Parent = _visual.Transform;
-            pivot.Transform.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, pitch);
+            pivot.Transform.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -pitch);
 
             var olive = new Color(0.36f, 0.4f, 0.26f);
             var red = new Color(0.75f, 0.15f, 0.1f);
             AddPart(pivot, Primitives.Cube, Vector3.Zero, new Vector3(0.2f, 0.2f, 0.9f), olive);
-            AddPart(pivot, Primitives.Sphere, new Vector3(0f, 0f, -0.48f), new Vector3(0.2f, 0.2f, 0.32f), red);
-            AddPart(pivot, Primitives.Cube, new Vector3(0f, 0f, 0.38f), new Vector3(0.46f, 0.03f, 0.18f), red);
-            AddPart(pivot, Primitives.Cube, new Vector3(0f, 0f, 0.38f), new Vector3(0.03f, 0.46f, 0.18f), red);
+            AddPart(pivot, Primitives.Sphere, new Vector3(0f, 0f, 0.48f), new Vector3(0.2f, 0.2f, 0.32f), red);
+            AddPart(pivot, Primitives.Cube, new Vector3(0f, 0f, -0.38f), new Vector3(0.46f, 0.03f, 0.18f), red);
+            AddPart(pivot, Primitives.Cube, new Vector3(0f, 0f, -0.38f), new Vector3(0.03f, 0.46f, 0.18f), red);
 
             var flame = new Color(1f, 0.6f, 0.2f);
-            MeshRenderer motor = AddPart(pivot, Primitives.Sphere, new Vector3(0f, 0f, 0.5f), new Vector3(0.17f, 0.17f, 0.24f), flame);
+            MeshRenderer motor = AddPart(pivot, Primitives.Sphere, new Vector3(0f, 0f, -0.5f), new Vector3(0.17f, 0.17f, 0.24f), flame);
             motor.Material.Shading = ShadingModel.Unlit;
             motor.Material.Emission = flame;
             motor.Material.EmissionStrength = 3f;
@@ -352,11 +352,11 @@ namespace SampleGame
 
             var tail = new GameObject("Rocket Tail");
             tail.Transform.Parent = pivot.Transform;
-            tail.Transform.Position = new Vector3(0f, 0f, 0.6f);
+            tail.Transform.Position = new Vector3(0f, 0f, -0.6f);
 
             ParticleSystem fire = tail.AddComponent<ParticleSystem>();
             fire.Rate = 90f;
-            fire.Direction = Vector3.UnitZ;
+            fire.Direction = -Vector3.UnitZ;
             fire.Spread = 15f;
             fire.Speed = new FloatRange(1f, 3f);
             fire.Lifetime = new FloatRange(0.06f, 0.12f);

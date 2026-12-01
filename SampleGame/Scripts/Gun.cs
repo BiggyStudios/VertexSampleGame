@@ -31,8 +31,8 @@ namespace SampleGame
         private static readonly Pose[] _slash =
         [
             new(0f, Vector3.Zero, Vector3.Zero),
-            new(0.05f, new Vector3(0.04f, 0.02f, 0.01f), new Vector3(4f, -15f, -20f)),
-            new(0.14f, new Vector3(-0.16f, 0.02f, -0.08f), new Vector3(-4f, 35f, -65f)),
+            new(0.05f, new Vector3(0.04f, 0.02f, -0.01f), new Vector3(-4f, 15f, -20f)),
+            new(0.14f, new Vector3(-0.16f, 0.02f, 0.08f), new Vector3(4f, -35f, -65f)),
             new(0.38f, Vector3.Zero, Vector3.Zero)
         ];
 
@@ -40,8 +40,8 @@ namespace SampleGame
         private static readonly Pose[] _backhandSlash =
         [
             new(0f, Vector3.Zero, Vector3.Zero),
-            new(0.05f, new Vector3(-0.08f, 0.03f, -0.02f), new Vector3(4f, 30f, 10f)),
-            new(0.14f, new Vector3(0.07f, 0f, -0.04f), new Vector3(-4f, 8f, 30f)),
+            new(0.05f, new Vector3(-0.08f, 0.03f, 0.02f), new Vector3(-4f, -30f, 10f)),
+            new(0.14f, new Vector3(0.07f, 0f, 0.04f), new Vector3(4f, -8f, 30f)),
             new(0.38f, Vector3.Zero, Vector3.Zero)
         ];
 
@@ -49,8 +49,8 @@ namespace SampleGame
         private static readonly Pose[] _stab =
         [
             new(0f, Vector3.Zero, Vector3.Zero),
-            new(0.12f, new Vector3(0f, 0.01f, 0.05f), new Vector3(12f, 0f, 0f)),
-            new(0.22f, new Vector3(-0.03f, 0.02f, -0.15f), new Vector3(-4f, 8f, 0f)),
+            new(0.12f, new Vector3(0f, 0.01f, -0.05f), new Vector3(-12f, 0f, 0f)),
+            new(0.22f, new Vector3(-0.03f, 0.02f, 0.15f), new Vector3(4f, -8f, 0f)),
             new(0.5f, Vector3.Zero, Vector3.Zero)
         ];
 
@@ -59,10 +59,10 @@ namespace SampleGame
         private static readonly Pose[] _inspectGun =
         [
             new(0f, Vector3.Zero, Vector3.Zero),
-            new(0.45f, new Vector3(-0.08f, 0.04f, -0.02f), new Vector3(6f, 40f, 30f)),
-            new(1.1f, new Vector3(-0.07f, 0.045f, -0.02f), new Vector3(8f, 44f, 34f)),
-            new(1.55f, new Vector3(-0.06f, 0.05f, -0.03f), new Vector3(14f, 25f, -45f)),
-            new(2f, new Vector3(-0.06f, 0.05f, -0.03f), new Vector3(15f, 24f, -48f)),
+            new(0.45f, new Vector3(-0.08f, 0.04f, 0.02f), new Vector3(-6f, -40f, 30f)),
+            new(1.1f, new Vector3(-0.07f, 0.045f, 0.02f), new Vector3(-8f, -44f, 34f)),
+            new(1.55f, new Vector3(-0.06f, 0.05f, 0.03f), new Vector3(-14f, -25f, -45f)),
+            new(2f, new Vector3(-0.06f, 0.05f, 0.03f), new Vector3(-15f, -24f, -48f)),
             new(2.4f, Vector3.Zero, Vector3.Zero)
         ];
 
@@ -70,10 +70,10 @@ namespace SampleGame
         private static readonly Pose[] _inspectKnife =
         [
             new(0f, Vector3.Zero, Vector3.Zero),
-            new(0.35f, new Vector3(-0.1f, 0.06f, -0.02f), new Vector3(10f, 60f, -60f)),
-            new(0.9f, new Vector3(-0.1f, 0.06f, -0.02f), new Vector3(12f, 65f, -55f)),
-            new(1.25f, new Vector3(-0.1f, 0.07f, -0.02f), new Vector3(10f, 65f, 125f)),
-            new(1.8f, new Vector3(-0.1f, 0.07f, -0.02f), new Vector3(8f, 60f, 120f)),
+            new(0.35f, new Vector3(-0.1f, 0.06f, 0.02f), new Vector3(-10f, -60f, -60f)),
+            new(0.9f, new Vector3(-0.1f, 0.06f, 0.02f), new Vector3(-12f, -65f, -55f)),
+            new(1.25f, new Vector3(-0.1f, 0.07f, 0.02f), new Vector3(-10f, -65f, 125f)),
+            new(1.8f, new Vector3(-0.1f, 0.07f, 0.02f), new Vector3(-8f, -60f, 120f)),
             new(2.2f, Vector3.Zero, Vector3.Zero)
         ];
 
@@ -521,9 +521,9 @@ namespace SampleGame
             (Vector3 inspectOffset, Vector3 inspectAngles) = AnimateInspect(dt);
 
             model.Root.Transform.Position = model.RestPosition + bob + swingOffset + inspectOffset
-                + new Vector3(_sway.X, _sway.Y - lowered * 0.25f - roll * 0.002f, _recoil * model.RecoilDistance);
+                + new Vector3(_sway.X, _sway.Y - lowered * 0.25f - roll * 0.002f, -_recoil * model.RecoilDistance);
             model.Root.Transform.EulerAngles = swingAngles + inspectAngles
-                + new Vector3(_recoil * model.RecoilPitch - lowered * 40f + tilt, 0f, roll);
+                + new Vector3(-(_recoil * model.RecoilPitch - lowered * 40f + tilt), 0f, roll);
         }
 
         /// <summary>The slide, if it has one: slammed straight back by the shot, then sprung forward again.</summary>
@@ -533,7 +533,7 @@ namespace SampleGame
 
             const float slam = 0.025f;
             float back = _sinceShot < slam ? _sinceShot / slam : MathF.Exp(-(_sinceShot - slam) * 22f);
-            model.Slide.Transform.Position = model.SlideRest + new Vector3(0f, 0f, back * 0.045f);
+            model.Slide.Transform.Position = model.SlideRest + new Vector3(0f, 0f, -back * 0.045f);
         }
 
         /// <summary>The knife's slash or stab, played out after a swing. Slashes go alternately one way, then the other.</summary>
@@ -598,7 +598,7 @@ namespace SampleGame
 
             float t = Math.Clamp((_sinceShot - _pumpStart) / (_pumpEnd - _pumpStart), 0f, 1f);
             float stroke = MathF.Sin(t * MathF.PI);
-            model.Pump.Transform.Position = model.PumpRest + new Vector3(0f, 0f, stroke * 0.09f);
+            model.Pump.Transform.Position = model.PumpRest + new Vector3(0f, 0f, -stroke * 0.09f);
             return stroke * 5f;
         }
 
@@ -621,7 +621,7 @@ namespace SampleGame
             float lift = Smooth(Math.Clamp(t * 4f, 0f, 1f)) - Smooth(Math.Clamp(t * 4f - 3f, 0f, 1f));
             float pull = Smooth(Math.Clamp(t * 4f - 1f, 0f, 1f)) - Smooth(Math.Clamp(t * 4f - 2f, 0f, 1f));
             model.Bolt.Transform.EulerAngles = new Vector3(0f, 0f, lift * 75f);
-            model.Bolt.Transform.Position = new Vector3(0.028f, 0.012f, 0.07f + pull * 0.07f);
+            model.Bolt.Transform.Position = new Vector3(0.028f, 0.012f, -(0.07f + pull * 0.07f));
 
             // Tip over a little before the bolt moves and right itself just after.
             float tip = Math.Clamp((_sinceShot - _boltStart + 0.1f) / (_boltEnd - _boltStart + 0.2f), 0f, 1f);
@@ -650,7 +650,7 @@ namespace SampleGame
 
         private ViewModel BuildRifle()
         {
-            var model = new ViewModel(new GameObject("Rifle"), new Vector3(0.17f, -0.16f, -0.36f), recoilDistance: 0.06f, recoilPitch: 7f);
+            var model = new ViewModel(new GameObject("Rifle"), new Vector3(0.17f, -0.16f, 0.36f), recoilDistance: 0.06f, recoilPitch: 7f);
             GameObject root = model.Root;
             root.Transform.Parent = _eye.Transform;
 
@@ -660,13 +660,13 @@ namespace SampleGame
             var barrel = new Color(0.17f, 0.17f, 0.18f);
             var polymer = new Color(0.12f, 0.12f, 0.13f);
             AddPart(root, "Receiver", new Vector3(0.06f, 0.08f, 0.3f), Vector3.Zero, 0f, gunmetal, metallic: true);
-            AddPart(root, "Handguard", new Vector3(0.05f, 0.06f, 0.14f), new Vector3(0f, 0.004f, -0.2f), 0f, handguard, metallic: true);
-            AddPart(root, "Barrel", new Vector3(0.025f, 0.025f, 0.12f), new Vector3(0f, 0.015f, -0.32f), 0f, barrel, metallic: true);
-            AddPart(root, "Sight", new Vector3(0.015f, 0.025f, 0.04f), new Vector3(0f, 0.05f, -0.06f), 0f, polymer, metallic: false);
-            AddPart(root, "Grip", new Vector3(0.045f, 0.11f, 0.06f), new Vector3(0f, -0.08f, 0.08f), -15f, polymer, metallic: false);
-            AddPart(root, "Magazine", new Vector3(0.04f, 0.1f, 0.05f), new Vector3(0f, -0.08f, -0.06f), 8f, polymer, metallic: false);
+            AddPart(root, "Handguard", new Vector3(0.05f, 0.06f, 0.14f), new Vector3(0f, 0.004f, 0.2f), 0f, handguard, metallic: true);
+            AddPart(root, "Barrel", new Vector3(0.025f, 0.025f, 0.12f), new Vector3(0f, 0.015f, 0.32f), 0f, barrel, metallic: true);
+            AddPart(root, "Sight", new Vector3(0.015f, 0.025f, 0.04f), new Vector3(0f, 0.05f, 0.06f), 0f, polymer, metallic: false);
+            AddPart(root, "Grip", new Vector3(0.045f, 0.11f, 0.06f), new Vector3(0f, -0.08f, -0.08f), -15f, polymer, metallic: false);
+            AddPart(root, "Magazine", new Vector3(0.04f, 0.1f, 0.05f), new Vector3(0f, -0.08f, 0.06f), 8f, polymer, metallic: false);
 
-            AddMuzzle(model, new Vector3(0f, 0.015f, -0.37f), flashSize: 0.07f);
+            AddMuzzle(model, new Vector3(0f, 0.015f, 0.37f), flashSize: 0.07f);
             return model;
         }
 
@@ -678,7 +678,7 @@ namespace SampleGame
         /// </summary>
         private ViewModel BuildDeagle()
         {
-            var model = new ViewModel(new GameObject("Deagle"), new Vector3(0.13f, -0.125f, -0.44f), recoilDistance: 0.05f, recoilPitch: 26f, recoilRecovery: 8f);
+            var model = new ViewModel(new GameObject("Deagle"), new Vector3(0.13f, -0.125f, 0.44f), recoilDistance: 0.05f, recoilPitch: 26f, recoilRecovery: 8f);
             GameObject root = model.Root;
             root.Transform.Parent = _eye.Transform;
 
@@ -688,42 +688,42 @@ namespace SampleGame
             var rubber = new Color(0.16f, 0.16f, 0.17f);
 
             // The barrel stays put: a block taller and wider than the slide, with the rib and front sight on top.
-            AddPart(root, "Barrel", new Vector3(0.056f, 0.062f, 0.14f), new Vector3(0f, 0.031f, -0.13f), 0f, stainless, metallic: true);
-            AddPart(root, "Rib", new Vector3(0.02f, 0.008f, 0.14f), new Vector3(0f, 0.066f, -0.13f), 0f, darkSteel, metallic: true);
-            AddPart(root, "Front Sight", new Vector3(0.008f, 0.016f, 0.014f), new Vector3(0f, 0.077f, -0.19f), 0f, black, metallic: true);
-            AddPart(root, "Muzzle Face", new Vector3(0.034f, 0.034f, 0.004f), new Vector3(0f, 0.032f, -0.2015f), 0f, black, metallic: true);
-            AddPart(root, "Dust Cover", new Vector3(0.048f, 0.026f, 0.14f), new Vector3(0f, -0.012f, -0.12f), 0f, black, metallic: false);
+            AddPart(root, "Barrel", new Vector3(0.056f, 0.062f, 0.14f), new Vector3(0f, 0.031f, 0.13f), 0f, stainless, metallic: true);
+            AddPart(root, "Rib", new Vector3(0.02f, 0.008f, 0.14f), new Vector3(0f, 0.066f, 0.13f), 0f, darkSteel, metallic: true);
+            AddPart(root, "Front Sight", new Vector3(0.008f, 0.016f, 0.014f), new Vector3(0f, 0.077f, 0.19f), 0f, black, metallic: true);
+            AddPart(root, "Muzzle Face", new Vector3(0.034f, 0.034f, 0.004f), new Vector3(0f, 0.032f, 0.2015f), 0f, black, metallic: true);
+            AddPart(root, "Dust Cover", new Vector3(0.048f, 0.026f, 0.14f), new Vector3(0f, -0.012f, 0.12f), 0f, black, metallic: false);
 
             // The slide, which moves.
             var slide = new GameObject("Slide");
             slide.Transform.Parent = root.Transform;
             model.SlideRest = Vector3.Zero;
-            AddPart(slide, "Slide Body", new Vector3(0.05f, 0.054f, 0.2f), new Vector3(0f, 0.028f, 0.04f), 0f, stainless, metallic: true);
+            AddPart(slide, "Slide Body", new Vector3(0.05f, 0.054f, 0.2f), new Vector3(0f, 0.028f, -0.04f), 0f, stainless, metallic: true);
             for (int i = 0; i < 5; i++)
             {
-                AddPart(slide, "Serration", new Vector3(0.053f, 0.042f, 0.004f), new Vector3(0f, 0.026f, 0.085f + i * 0.011f), 0f, black, metallic: true);
+                AddPart(slide, "Serration", new Vector3(0.053f, 0.042f, 0.004f), new Vector3(0f, 0.026f, -(0.085f + i * 0.011f)), 0f, black, metallic: true);
             }
-            AddPart(slide, "Rear Sight", new Vector3(0.036f, 0.014f, 0.014f), new Vector3(0f, 0.061f, 0.125f), 0f, black, metallic: true);
+            AddPart(slide, "Rear Sight", new Vector3(0.036f, 0.014f, 0.014f), new Vector3(0f, 0.061f, -0.125f), 0f, black, metallic: true);
             model.Slide = slide;
 
             AddPart(root, "Frame", new Vector3(0.046f, 0.026f, 0.13f), new Vector3(0f, -0.012f, 0f), 0f, black, metallic: false);
-            AddPart(root, "Hammer", new Vector3(0.018f, 0.03f, 0.02f), new Vector3(0f, 0.045f, 0.152f), -30f, darkSteel, metallic: true);
-            AddPart(root, "Beavertail", new Vector3(0.04f, 0.012f, 0.04f), new Vector3(0f, -0.02f, 0.135f), 0f, black, metallic: false);
-            AddPart(root, "Trigger Guard", new Vector3(0.014f, 0.008f, 0.08f), new Vector3(0f, -0.068f, -0.035f), 0f, black, metallic: false);
-            AddPart(root, "Trigger Guard Front", new Vector3(0.014f, 0.052f, 0.01f), new Vector3(0f, -0.044f, -0.075f), -10f, black, metallic: false);
-            AddPart(root, "Trigger", new Vector3(0.008f, 0.03f, 0.01f), new Vector3(0f, -0.04f, -0.02f), 15f, darkSteel, metallic: true);
-            AddPart(root, "Grip", new Vector3(0.052f, 0.135f, 0.072f), new Vector3(0f, -0.085f, 0.085f), -16f, black, metallic: false);
-            AddPart(root, "Grip Panel", new Vector3(0.056f, 0.1f, 0.052f), new Vector3(0f, -0.09f, 0.087f), -16f, rubber, metallic: false);
-            AddPart(root, "Magazine Base", new Vector3(0.046f, 0.012f, 0.066f), new Vector3(0f, -0.156f, 0.106f), -16f, darkSteel, metallic: true);
+            AddPart(root, "Hammer", new Vector3(0.018f, 0.03f, 0.02f), new Vector3(0f, 0.045f, -0.152f), -30f, darkSteel, metallic: true);
+            AddPart(root, "Beavertail", new Vector3(0.04f, 0.012f, 0.04f), new Vector3(0f, -0.02f, -0.135f), 0f, black, metallic: false);
+            AddPart(root, "Trigger Guard", new Vector3(0.014f, 0.008f, 0.08f), new Vector3(0f, -0.068f, 0.035f), 0f, black, metallic: false);
+            AddPart(root, "Trigger Guard Front", new Vector3(0.014f, 0.052f, 0.01f), new Vector3(0f, -0.044f, 0.075f), -10f, black, metallic: false);
+            AddPart(root, "Trigger", new Vector3(0.008f, 0.03f, 0.01f), new Vector3(0f, -0.04f, 0.02f), 15f, darkSteel, metallic: true);
+            AddPart(root, "Grip", new Vector3(0.052f, 0.135f, 0.072f), new Vector3(0f, -0.085f, -0.085f), -16f, black, metallic: false);
+            AddPart(root, "Grip Panel", new Vector3(0.056f, 0.1f, 0.052f), new Vector3(0f, -0.09f, -0.087f), -16f, rubber, metallic: false);
+            AddPart(root, "Magazine Base", new Vector3(0.046f, 0.012f, 0.066f), new Vector3(0f, -0.156f, -0.106f), -16f, darkSteel, metallic: true);
 
-            AddMuzzle(model, new Vector3(0f, 0.032f, -0.21f), flashSize: 0.12f);
+            AddMuzzle(model, new Vector3(0f, 0.032f, 0.21f), flashSize: 0.12f);
             return model;
         }
 
         /// <summary>A long bolt-action rifle in olive green, with a big scope on top and a stock that runs back out of view.</summary>
         private ViewModel BuildSniper()
         {
-            var model = new ViewModel(new GameObject("Sniper Rifle"), new Vector3(0.16f, -0.16f, -0.44f), recoilDistance: 0.12f, recoilPitch: 14f);
+            var model = new ViewModel(new GameObject("Sniper Rifle"), new Vector3(0.16f, -0.16f, 0.44f), recoilDistance: 0.12f, recoilPitch: 14f);
             GameObject root = model.Root;
             root.Transform.Parent = _eye.Transform;
 
@@ -733,36 +733,36 @@ namespace SampleGame
             var black = new Color(0.13f, 0.13f, 0.14f);
 
             AddPart(root, "Receiver", new Vector3(0.055f, 0.07f, 0.3f), Vector3.Zero, 0f, steel, metallic: true);
-            AddPart(root, "Stock", new Vector3(0.06f, 0.1f, 0.26f), new Vector3(0f, -0.025f, 0.03f), 0f, olive, metallic: false);
-            AddPart(root, "Cheek Rest", new Vector3(0.05f, 0.03f, 0.08f), new Vector3(0f, 0.035f, 0.12f), 0f, darkOlive, metallic: false);
-            AddPart(root, "Forend", new Vector3(0.058f, 0.065f, 0.22f), new Vector3(0f, -0.01f, -0.22f), 0f, olive, metallic: false);
-            AddPart(root, "Grip", new Vector3(0.045f, 0.1f, 0.05f), new Vector3(0f, -0.09f, 0.12f), -18f, darkOlive, metallic: false);
-            AddPart(root, "Magazine", new Vector3(0.04f, 0.06f, 0.07f), new Vector3(0f, -0.075f, -0.04f), 0f, black, metallic: false);
-            AddPart(root, "Barrel", new Vector3(0.024f, 0.024f, 0.36f), new Vector3(0f, 0.012f, -0.46f), 0f, steel, metallic: true);
-            AddPart(root, "Muzzle Brake", new Vector3(0.036f, 0.036f, 0.06f), new Vector3(0f, 0.012f, -0.66f), 0f, black, metallic: true);
+            AddPart(root, "Stock", new Vector3(0.06f, 0.1f, 0.26f), new Vector3(0f, -0.025f, -0.03f), 0f, olive, metallic: false);
+            AddPart(root, "Cheek Rest", new Vector3(0.05f, 0.03f, 0.08f), new Vector3(0f, 0.035f, -0.12f), 0f, darkOlive, metallic: false);
+            AddPart(root, "Forend", new Vector3(0.058f, 0.065f, 0.22f), new Vector3(0f, -0.01f, 0.22f), 0f, olive, metallic: false);
+            AddPart(root, "Grip", new Vector3(0.045f, 0.1f, 0.05f), new Vector3(0f, -0.09f, -0.12f), -18f, darkOlive, metallic: false);
+            AddPart(root, "Magazine", new Vector3(0.04f, 0.06f, 0.07f), new Vector3(0f, -0.075f, 0.04f), 0f, black, metallic: false);
+            AddPart(root, "Barrel", new Vector3(0.024f, 0.024f, 0.36f), new Vector3(0f, 0.012f, 0.46f), 0f, steel, metallic: true);
+            AddPart(root, "Muzzle Brake", new Vector3(0.036f, 0.036f, 0.06f), new Vector3(0f, 0.012f, 0.66f), 0f, black, metallic: true);
 
-            AddPart(root, "Scope", new Vector3(0.036f, 0.036f, 0.24f), new Vector3(0f, 0.075f, -0.03f), 0f, black, metallic: true);
-            AddPart(root, "Scope Front", new Vector3(0.052f, 0.052f, 0.05f), new Vector3(0f, 0.075f, -0.17f), 0f, black, metallic: true);
-            AddPart(root, "Scope Rear", new Vector3(0.046f, 0.046f, 0.04f), new Vector3(0f, 0.075f, 0.1f), 0f, black, metallic: true);
-            AddPart(root, "Scope Mount", new Vector3(0.02f, 0.03f, 0.025f), new Vector3(0f, 0.045f, -0.1f), 0f, steel, metallic: true);
-            AddPart(root, "Scope Mount", new Vector3(0.02f, 0.03f, 0.025f), new Vector3(0f, 0.045f, 0.05f), 0f, steel, metallic: true);
+            AddPart(root, "Scope", new Vector3(0.036f, 0.036f, 0.24f), new Vector3(0f, 0.075f, 0.03f), 0f, black, metallic: true);
+            AddPart(root, "Scope Front", new Vector3(0.052f, 0.052f, 0.05f), new Vector3(0f, 0.075f, 0.17f), 0f, black, metallic: true);
+            AddPart(root, "Scope Rear", new Vector3(0.046f, 0.046f, 0.04f), new Vector3(0f, 0.075f, -0.1f), 0f, black, metallic: true);
+            AddPart(root, "Scope Mount", new Vector3(0.02f, 0.03f, 0.025f), new Vector3(0f, 0.045f, 0.1f), 0f, steel, metallic: true);
+            AddPart(root, "Scope Mount", new Vector3(0.02f, 0.03f, 0.025f), new Vector3(0f, 0.045f, -0.05f), 0f, steel, metallic: true);
 
             // The bolt turns about the bore, so its handle swings up and over to the right.
             var bolt = new GameObject("Bolt");
             bolt.Transform.Parent = root.Transform;
-            bolt.Transform.Position = new Vector3(0.028f, 0.012f, 0.07f);
+            bolt.Transform.Position = new Vector3(0.028f, 0.012f, -0.07f);
             AddPart(bolt, "Bolt Handle", new Vector3(0.05f, 0.012f, 0.012f), new Vector3(0.025f, 0f, 0f), 0f, steel, metallic: true);
             AddPart(bolt, "Bolt Knob", new Vector3(0.024f), new Vector3(0.05f, 0f, 0f), 0f, black, metallic: true, Primitives.Sphere);
             model.Bolt = bolt;
 
-            AddMuzzle(model, new Vector3(0f, 0.012f, -0.7f), flashSize: 0.12f);
+            AddMuzzle(model, new Vector3(0f, 0.012f, 0.7f), flashSize: 0.12f);
             return model;
         }
 
         /// <summary>A pump-action shotgun: a thick steel barrel over a magazine tube, with a wooden stock and pump.</summary>
         private ViewModel BuildShotgun()
         {
-            var model = new ViewModel(new GameObject("Shotgun"), new Vector3(0.15f, -0.15f, -0.46f), recoilDistance: 0.12f, recoilPitch: 18f);
+            var model = new ViewModel(new GameObject("Shotgun"), new Vector3(0.15f, -0.15f, 0.46f), recoilDistance: 0.12f, recoilPitch: 18f);
             GameObject root = model.Root;
             root.Transform.Parent = _eye.Transform;
 
@@ -772,28 +772,28 @@ namespace SampleGame
             var darkWood = new Color(0.36f, 0.21f, 0.11f);
 
             AddPart(root, "Receiver", new Vector3(0.06f, 0.075f, 0.22f), Vector3.Zero, 0f, steel, metallic: true);
-            AddPart(root, "Barrel", new Vector3(0.036f, 0.036f, 0.5f), new Vector3(0f, 0.02f, -0.35f), 0f, darkSteel, metallic: true);
-            AddPart(root, "Magazine Tube", new Vector3(0.03f, 0.03f, 0.42f), new Vector3(0f, -0.016f, -0.31f), 0f, steel, metallic: true);
-            AddPart(root, "Bead", new Vector3(0.008f, 0.01f, 0.008f), new Vector3(0f, 0.042f, -0.59f), 0f, new Color(0.85f, 0.8f, 0.6f), metallic: true);
-            AddPart(root, "Stock", new Vector3(0.05f, 0.09f, 0.2f), new Vector3(0f, -0.035f, 0.18f), -6f, wood, metallic: false);
-            AddPart(root, "Trigger Guard", new Vector3(0.02f, 0.03f, 0.06f), new Vector3(0f, -0.05f, 0.04f), 0f, darkSteel, metallic: true);
+            AddPart(root, "Barrel", new Vector3(0.036f, 0.036f, 0.5f), new Vector3(0f, 0.02f, 0.35f), 0f, darkSteel, metallic: true);
+            AddPart(root, "Magazine Tube", new Vector3(0.03f, 0.03f, 0.42f), new Vector3(0f, -0.016f, 0.31f), 0f, steel, metallic: true);
+            AddPart(root, "Bead", new Vector3(0.008f, 0.01f, 0.008f), new Vector3(0f, 0.042f, 0.59f), 0f, new Color(0.85f, 0.8f, 0.6f), metallic: true);
+            AddPart(root, "Stock", new Vector3(0.05f, 0.09f, 0.2f), new Vector3(0f, -0.035f, -0.18f), -6f, wood, metallic: false);
+            AddPart(root, "Trigger Guard", new Vector3(0.02f, 0.03f, 0.06f), new Vector3(0f, -0.05f, -0.04f), 0f, darkSteel, metallic: true);
 
             // Wraps around the magazine tube, and slides along it.
             var pump = new GameObject("Pump");
             pump.Transform.Parent = root.Transform;
-            model.PumpRest = new Vector3(0f, -0.016f, -0.27f);
+            model.PumpRest = new Vector3(0f, -0.016f, 0.27f);
             pump.Transform.Position = model.PumpRest;
             AddPart(pump, "Pump Grip", new Vector3(0.066f, 0.058f, 0.17f), Vector3.Zero, 0f, darkWood, metallic: false);
             model.Pump = pump;
 
-            AddMuzzle(model, new Vector3(0f, 0.02f, -0.61f), flashSize: 0.14f);
+            AddMuzzle(model, new Vector3(0f, 0.02f, 0.61f), flashSize: 0.14f);
             return model;
         }
 
         /// <summary>A fat olive tube over the shoulder, with a grip under it, another further forward, and a sight off to the side.</summary>
         private ViewModel BuildRocketLauncher()
         {
-            var model = new ViewModel(new GameObject("Rocket Launcher"), new Vector3(0.19f, -0.18f, -0.5f), recoilDistance: 0.1f, recoilPitch: 8f);
+            var model = new ViewModel(new GameObject("Rocket Launcher"), new Vector3(0.19f, -0.18f, 0.5f), recoilDistance: 0.1f, recoilPitch: 8f);
             GameObject root = model.Root;
             root.Transform.Parent = _eye.Transform;
 
@@ -801,14 +801,14 @@ namespace SampleGame
             var darkOlive = new Color(0.25f, 0.28f, 0.18f);
             var black = new Color(0.1f, 0.1f, 0.11f);
 
-            AddPart(root, "Tube", new Vector3(0.1f, 0.1f, 0.7f), new Vector3(0f, 0.03f, -0.2f), 0f, olive, metallic: false);
-            AddPart(root, "Muzzle Ring", new Vector3(0.12f, 0.12f, 0.05f), new Vector3(0f, 0.03f, -0.54f), 0f, darkOlive, metallic: true);
-            AddPart(root, "Back Ring", new Vector3(0.12f, 0.12f, 0.05f), new Vector3(0f, 0.03f, 0.13f), 0f, darkOlive, metallic: true);
+            AddPart(root, "Tube", new Vector3(0.1f, 0.1f, 0.7f), new Vector3(0f, 0.03f, 0.2f), 0f, olive, metallic: false);
+            AddPart(root, "Muzzle Ring", new Vector3(0.12f, 0.12f, 0.05f), new Vector3(0f, 0.03f, 0.54f), 0f, darkOlive, metallic: true);
+            AddPart(root, "Back Ring", new Vector3(0.12f, 0.12f, 0.05f), new Vector3(0f, 0.03f, -0.13f), 0f, darkOlive, metallic: true);
             AddPart(root, "Grip", new Vector3(0.03f, 0.1f, 0.04f), new Vector3(0f, -0.07f, 0f), 12f, black, metallic: false);
-            AddPart(root, "Front Grip", new Vector3(0.03f, 0.08f, 0.04f), new Vector3(0f, -0.06f, -0.3f), 0f, black, metallic: false);
-            AddPart(root, "Sight", new Vector3(0.02f, 0.05f, 0.06f), new Vector3(-0.06f, 0.08f, -0.25f), 0f, black, metallic: true);
+            AddPart(root, "Front Grip", new Vector3(0.03f, 0.08f, 0.04f), new Vector3(0f, -0.06f, 0.3f), 0f, black, metallic: false);
+            AddPart(root, "Sight", new Vector3(0.02f, 0.05f, 0.06f), new Vector3(-0.06f, 0.08f, 0.25f), 0f, black, metallic: true);
 
-            AddMuzzle(model, new Vector3(0f, 0.03f, -0.58f), flashSize: 0.2f);
+            AddMuzzle(model, new Vector3(0f, 0.03f, 0.58f), flashSize: 0.2f);
             return model;
         }
 
@@ -818,27 +818,27 @@ namespace SampleGame
         /// </summary>
         private ViewModel BuildKnife()
         {
-            var model = new ViewModel(new GameObject("Knife"), new Vector3(0.15f, -0.16f, -0.37f), recoilDistance: 0f, recoilPitch: 0f);
+            var model = new ViewModel(new GameObject("Knife"), new Vector3(0.15f, -0.16f, 0.37f), recoilDistance: 0f, recoilPitch: 0f);
             GameObject root = model.Root;
             root.Transform.Parent = _eye.Transform;
 
             // The knife sits at an angle in the hand; the whole model moves and turns from here.
             var grip = new GameObject("Knife Grip");
             grip.Transform.Parent = root.Transform;
-            grip.Transform.EulerAngles = new Vector3(15f, 12f, 0f);
+            grip.Transform.EulerAngles = new Vector3(-15f, -12f, 0f);
 
             var steel = new Color(0.62f, 0.64f, 0.68f);
             var darkSteel = new Color(0.3f, 0.3f, 0.33f);
             var black = new Color(0.1f, 0.1f, 0.11f);
 
-            AddPart(grip, "Handle", new Vector3(0.024f, 0.03f, 0.1f), new Vector3(0f, 0f, 0.025f), 0f, black, metallic: false);
-            AddPart(grip, "Pommel", new Vector3(0.028f, 0.032f, 0.014f), new Vector3(0f, 0f, 0.082f), 0f, darkSteel, metallic: true);
-            AddPart(grip, "Guard", new Vector3(0.05f, 0.014f, 0.016f), new Vector3(0f, 0f, -0.032f), 0f, darkSteel, metallic: true);
-            AddPart(grip, "Blade", new Vector3(0.006f, 0.032f, 0.15f), new Vector3(0f, 0.002f, -0.115f), 0f, steel, metallic: true);
-            AddPart(grip, "Point", new Vector3(0.006f, 0.022f, 0.045f), new Vector3(0f, -0.002f, -0.2f), 18f, steel, metallic: true);
+            AddPart(grip, "Handle", new Vector3(0.024f, 0.03f, 0.1f), new Vector3(0f, 0f, -0.025f), 0f, black, metallic: false);
+            AddPart(grip, "Pommel", new Vector3(0.028f, 0.032f, 0.014f), new Vector3(0f, 0f, -0.082f), 0f, darkSteel, metallic: true);
+            AddPart(grip, "Guard", new Vector3(0.05f, 0.014f, 0.016f), new Vector3(0f, 0f, 0.032f), 0f, darkSteel, metallic: true);
+            AddPart(grip, "Blade", new Vector3(0.006f, 0.032f, 0.15f), new Vector3(0f, 0.002f, 0.115f), 0f, steel, metallic: true);
+            AddPart(grip, "Point", new Vector3(0.006f, 0.022f, 0.045f), new Vector3(0f, -0.002f, 0.2f), 18f, steel, metallic: true);
 
             // Nothing fires from it; it only marks where the blade is, for the swing other players see.
-            AddMuzzle(model, new Vector3(-0.04f, 0.05f, -0.2f), flashSize: 0f);
+            AddMuzzle(model, new Vector3(-0.04f, 0.05f, 0.2f), flashSize: 0f);
             return model;
         }
 
@@ -869,7 +869,7 @@ namespace SampleGame
             var part = new GameObject(name);
             part.Transform.Parent = parent.Transform;
             part.Transform.Position = position;
-            part.Transform.EulerAngles = new Vector3(pitch, 0f, 0f);
+            part.Transform.EulerAngles = new Vector3(-pitch, 0f, 0f);
 
             MeshRenderer renderer = part.AddComponent<MeshRenderer>();
             if (mesh != null)
